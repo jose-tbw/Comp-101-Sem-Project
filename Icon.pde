@@ -6,9 +6,9 @@ public class Icon{
   int iconFloor = 470;    // y position of the ground for jumping
   int delta = 10;         // horizontal move speed
   int bounce = -8;        // (currently unused)
-  boolean collectable;    // true if this icon is a collectable
+  boolean collectable = true;    // true if this icon is a collectable
   String buffType;        // "health", "grades", or "social"
-  
+  PImage icon = new PImage(iconX,iconY,ARGB,1);
   float velocity = 0;    // vertical speed
   float gravity = 0.6;   // downward acceleration
   boolean isJumping = true;
@@ -31,9 +31,13 @@ public class Icon{
   
   // Draw the icon as a square
   public void drawIcon(){
-    rectMode(CORNER);
-    stroke(3);
-    rect(iconX,iconY,iconSize,iconSize);
+    if(collectable == false){
+       icon = loadImage("protagIcon.png");
+    } else { 
+       icon = loadImage("collectable.png");
+    }
+       image(icon, iconX, iconY);
+
   }
   
   // Handle keyboard controls for the player
