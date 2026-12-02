@@ -4,9 +4,6 @@ public class Stage{
   boolean[] debuffHit = new boolean[4];        // tracks if a debuff was already hit
   int stageDelta = 10;                         // scroll speed
   int[] debuffsX = new int[4];                 // x positions of debuffs
-  int platformLength = 200;
-  int rowHeight = 30;
-  int columnWidth = 50;
   int floor = 500;                             // y position of the ground
   int health = 100;                            // player stats
   int grades = 100;
@@ -20,6 +17,12 @@ public class Stage{
   
   // Draw the Health, Grades, and Social bars
   public void drawStatusBars(){
+  background(128);
+  fill(255);
+  rectMode(CORNER);
+  rect(0,0,1300,100);
+  rect(0,500,1300,100);
+    
     // Bar outlines and labels
     stroke(3);
     rectMode(CORNER);
@@ -54,11 +57,11 @@ public class Stage{
   // Scroll the debuffs left and keep the stats within limits
   public void drawStage(){
     for (int i = 0; i < debuffsX.length; i++) {
-      if (debuffsX[i] > 0 - platformLength) {
+      if (debuffsX[i] > 0 - 200) {
         debuffsX[i] -= stageDelta;
       } else {
         // Wrap back to the right side
-        debuffsX[i] = width + platformLength + (i*400);
+        debuffsX[i] = width + 200 + (i*400);
       }
   }
     // Stats stay between 25 and 200
@@ -98,6 +101,52 @@ public class Stage{
       }
     }
 }
+
+  public void endgame(Icon icon){
+   if(!(millis() <= 30000)){ 
+    stageDelta = 0;
+    icon.delta = 0;
+    background(0);
+    if(health < 75 || social < 75 ||grades < 75){
+      fill(0,125,0);
+      textAlign(CENTER);
+      text("Rough first start but you have time to pick it up.", width / 2,height /2); 
+    } else if((health + social == 150) && grades >= 120){
+      text("Good first start but you have room to improve.", width / 2,height /2);
+    } else if(health + social + grades > 300){
+      text("Great Start!", width / 2,height /2);
+    }
+   } else {
+     //do nothing
+   }
+  }
+  
+   
+public boolean startScreen(Button start) {
+  background(0);
+
+  // Game title
+  fill(255);
+  PImage title = new PImage();
+  title = loadImage("title.png");
+  image(title, 450, 50);
+  // Instructions
+  textAlign(CENTER);
+  textSize(20);
+  text("Use WAD or arrow keys to move", width / 2, height / 2);
+  text("Collect items and avoid obstacles!", width / 2, height / 2 + 25);
+
+  // Display the Start button
+  start.display();
+
+  // Return true when the button is clicked
+  if (start.buttonPressed) {
+    return true;
+  }
+
+  return false;
+}
+
   
   // Return the x or y array of the debuffs
   public int[] returnArray(String string){
