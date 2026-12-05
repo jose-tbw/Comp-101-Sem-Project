@@ -41,28 +41,35 @@ public class Icon{
   }
   
   // Handle keyboard controls for the player
+  
   public void protagMovement(){
-    // Check which keys are being pressed (WASD or arrow keys)
-    boolean up = key == 'w'|| key == 'W' || keyCode == UP;
-    boolean left = key == 'a'|| key == 'A' || keyCode == LEFT;
-    boolean right = key == 'd'|| key == 'D' || keyCode == RIGHT;
+a
+    //// Check which keys are being pressed (WASD or arrow keys)
+    //boolean up = key == 'w'|| key == 'W' || keyCode == UP;
+    //boolean left = key == 'a'|| key == 'A' || keyCode == LEFT;
+    //boolean right = key == 'd'|| key == 'D' || keyCode == RIGHT;
     
-    // Jump only if not already in the air
-    if(keyPressed && up && !isJumping){
-      startJump();
-    }
-    // Move left
-    if(keyPressed && left){
-      iconX -= delta;
-    }
-    // Move right
-    if(keyPressed && right){
-      iconX += delta;
-    } 
+    //// Jump only if not already in the air
+    //if(keyPressed && up && !isJumping){
+    //  startJump();
+    //}
+    //// Move left
+    //if(keyPressed && left){
+    //  iconX -= delta;
+    //}
+    //// Move right
+    //if(keyPressed && right){
+    //  iconX += delta;
+    //} 
+
+      // Search the list to check which keys are currently held
+      if (!isJumping && (isKeyHeld('W') || isKeyHeld(UP)))    startJump();
+      if (isKeyHeld('A') || isKeyHeld(LEFT))  iconX -= delta;
+      if (isKeyHeld('D') || isKeyHeld(RIGHT)) iconX += delta;
+
       // Keep the player inside the screen
       iconX = constrain(iconX, 0, width - iconSize);
       iconY = constrain(iconY, 100, height - 50);
-
 
   }
   
@@ -129,11 +136,11 @@ public class Icon{
 
     // Stop jump when rectangle hits "ground"
     if (iconY >= iconFloor) {
-      iconY = iconFloor;
+      iconY = iconFloor-iconSize;
       isJumping = false;
       velocity = 0;
+      }
     }
-  }
   }
   
   

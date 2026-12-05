@@ -38,6 +38,21 @@ void draw(){
   protagIcon.drawIcon();                                          // draw the player
   protagIcon.jump();                                              // apply jumping/gravity
   stageOneTest.endgame(protagIcon);
-  
-  
+ 
 }
+//PLayer movement
+ArrayList<Integer> heldKeys = new ArrayList<Integer>();
+// Helper method to search the ArrayList 
+boolean isKeyHeld(int code) {
+      return heldKeys.contains(code);
+    }
+    
+      void keyPressed() {
+      if (!heldKeys.contains(keyCode)) {
+        heldKeys.add(keyCode);
+      }
+    }
+    
+      void keyReleased() {
+      heldKeys.remove((Integer) keyCode);
+    }
