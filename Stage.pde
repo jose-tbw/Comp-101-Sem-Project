@@ -167,25 +167,22 @@ public class Stage{
     }
 }
 
-  public void endgame(Icon icon){
-   if(!(millis() <= 120000)){ 
+public void endgame(Icon icon){
+   if(!(millis() <= 30000)){ 
     stageDelta = 0;
     icon.delta = 0;
     background(0);
+    PImage endscreen = new PImage(width/2,height/2,ARGB,1);
     if(health < 75 || social < 75 ||grades < 75){
-      fill(0,125,0);
-      textAlign(CENTER);
-      text("Rough first start but you have time to pick it up.", width / 2,height /2); 
+       endscreen = loadImage("end screens bad.png"); 
     } else if((health + social == 150) && grades >= 120){
-      text("Good first start but you have room to improve.", width / 2,height /2);
+       endscreen = loadImage("end screens mid.png"); 
     } else if(health + social + grades > 300){
-      text("Great Start!", width / 2,height /2);
+       endscreen = loadImage("end screens best.png"); 
     }
-   } else {
-     //do nothing
-   }
+       image(endscreen,0,0);
+   } 
   }
-  
    
 public boolean startScreen(Button start) {
   background(0);
