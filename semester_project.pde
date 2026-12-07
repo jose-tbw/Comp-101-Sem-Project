@@ -1,7 +1,7 @@
 Button b1 = new Button(650,400,"Start");
 public String statusEffect = "health";                       // current buff type
 Icon protagIcon = new Icon(350,500,30,false);                // the player
-Icon statusEffectTest = new Icon(450,375,50,statusEffect);   // the collectable
+Icon statusEffectTest = new Icon(1000,375,50,statusEffect);   // the collectable
 Stage stageOneTest = new Stage(statusEffect);                // the level
 
 void mouseClicked() {
@@ -10,9 +10,11 @@ void mouseClicked() {
 
 // Runs once at the start
 void setup(){
-  frameRate(90);
+  frameRate(60);
   size(1300,600);
   stageOneTest.startingPos();   // place the debuffs
+  protagIcon.loadIcon();
+  statusEffectTest.loadIcon();
 }
  
 
@@ -23,20 +25,26 @@ void draw(){
   
   background(128);
   fill(255);
-  rect(0,0,1300,100);
+  rect(0,0,1300,150);
   rect(0,500,1300,100);
   //Game Borders
-  stageOneTest.drawStatusBars();                                  // draw the stat bars
-  stageOneTest.drawStage();                                       // move the debuffs
-  stageOneTest.drawDebuffs();                                     // draw the debuffs
-  stageOneTest.debuffCollisions(protagIcon,statusEffectTest);     // check debuff hits
-  statusEffectTest.drawIcon();                                    // draw the collectable
-  statusEffectTest.collectableMovement(stageOneTest);             // move the collectable
-  protagIcon.collect(statusEffectTest,stageOneTest);              // check collectable pickup
-  protagIcon.protagMovement();                                    // handle key input
-  fill(125,125,200);                                              //colors the protagonist
-  protagIcon.drawIcon();                                          // draw the player
-  protagIcon.jump();                                              // apply jumping/gravity
+  stageOneTest.drawStatusBars();
+  stageOneTest.drawSchedule();
+  stageOneTest.drawStage();
+  stageOneTest.drawDebuffs();
+  
+  stageOneTest.debuffCollisions(protagIcon,statusEffectTest);
+  stageOneTest.speedIncrease();
+
+  statusEffectTest.drawIcon();
+  statusEffectTest.collectableMovement(stageOneTest);
+
+  protagIcon.collect(statusEffectTest,stageOneTest);
+  protagIcon.protagMovement();
+
+  protagIcon.drawIcon();
+  protagIcon.jump();
+
   stageOneTest.endgame(protagIcon);
  
 }
