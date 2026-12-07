@@ -12,6 +12,8 @@ public class Icon{
   float velocity = 0;    // vertical speed
   float gravity = 0.6;   // downward acceleration
   boolean isJumping = true;
+  int newEffect = 1;
+  boolean penalty = false;
   
   // Constructor for the player
   public Icon(int x,int y, int size, boolean c){
@@ -28,42 +30,28 @@ public class Icon{
     iconSize = size;
     buffType = s;
   }
+
   
-  // Draw the icon as a square
-  public void drawIcon(){
-    if(collectable == false){
+  public void loadIcon(){
+     if(collectable == false){
        icon = loadImage("protagIcon.png");
     } else { 
        icon = loadImage("collectable.png");
     }
-       image(icon, iconX, iconY);
-
+  }
+  
+  // Draw the icon as a square
+  public void drawIcon(){
+      image(icon, iconX, iconY);
   }
   
   // Handle keyboard controls for the player
   
   public void protagMovement(){
-a
-    //// Check which keys are being pressed (WASD or arrow keys)
-    //boolean up = key == 'w'|| key == 'W' || keyCode == UP;
-    //boolean left = key == 'a'|| key == 'A' || keyCode == LEFT;
-    //boolean right = key == 'd'|| key == 'D' || keyCode == RIGHT;
-    
-    //// Jump only if not already in the air
-    //if(keyPressed && up && !isJumping){
-    //  startJump();
-    //}
-    //// Move left
-    //if(keyPressed && left){
-    //  iconX -= delta;
-    //}
-    //// Move right
-    //if(keyPressed && right){
-    //  iconX += delta;
-    //} 
-
       // Search the list to check which keys are currently held
-      if (!isJumping && (isKeyHeld('W') || isKeyHeld(UP)))    startJump();
+      if(!isJumping && (isKeyHeld('W') || isKeyHeld(UP))){
+        startJump();
+      }
       if (isKeyHeld('A') || isKeyHeld(LEFT))  iconX -= delta;
       if (isKeyHeld('D') || isKeyHeld(RIGHT)) iconX += delta;
 
@@ -75,11 +63,43 @@ a
   
   // Scroll the collectable left; wrap to the right side when it leaves the screen
   public void collectableMovement(Stage stage){
-    if (iconX> 0 - iconSize) {
+    if (iconX > 0 - iconSize) {
         iconX -= stage.stageDelta;
       } else {
         iconX= width + iconSize;
+        stage.schedule();
+        
+        
+        if(buffType.equals("health") &&!penalty){
+          stage.health -= 25;
+          penalty = true;
+        } else if(buffType.equals("grades")){
+          stage.grades -= 25;
+          penalty = true;
+        } else if(buffType.equals("social")){
+          stage.social -= 25;
+          penalty = true;
+        }
+        if(iconX < width){
+          penalty = false;
+        }
+        
+      if(newEffect == 1){
+        buffType = "health";
+        newEffect++;
+      } else if(newEffect == 2){
+        buffType = "grades";
+        newEffect++;
+      } else if(newEffect == 3){
+        buffType = "social";
+        newEffect++;
+      } else if(newEffect == 4){
+        buffType = "health";
+        newEffect = 1;
       }
+        statusEffect = buffType;
+      }
+      statusEffect = buffType;
   }
   
   // Check if the player touches a collectable and apply its effect
@@ -91,30 +111,29 @@ a
   boolean verticalCollision = iconY < collectable.iconY + collectable.iconSize && iconY + iconSize > collectable.iconY;
 
   // Collect item if both conditions are true
-    if (horizontalCollision && verticalCollision) {
-      // Move the collectable back off-screen at a random height
-      collectable.iconX = width + collectable.iconSize;
-      collectable.iconY = height - (int)(Math.random() * 50) - 150;
-      
-      // Increase the stat that matches the collectable's type
-      if(collectable.buffType.equals("health")){
-        stage.health += 10;
-      } else if(collectable.buffType.equals("grades")){
-        stage.grades += 10;
-      } else if(collectable.buffType.equals("social")){
-        stage.social += 10;
-      }
-      
-      // Pick a new random type for the next collectable
-      int newEffect = (int)(Math.random() * 3) + 1;
-      if(newEffect == 1){
-        collectable.buffType = "health";
-      } else if(newEffect == 2){
-        collectable.buffType = "grades";
-      } else if(newEffect == 3){
-        collectable.buffType = "social";
-      }
-    }
+  if(horizontalCollision && verticalCollision) {
+
+  // Advance schedule when collected
+  stage.schedule();
+
+  // Increase matching stat
+  if(collectable.buffType.equals("health")) {
+    stage.health += 10;
+  }
+  else if(collectable.buffType.equals("grades")) {
+    stage.grades += 10;
+  }
+  else if(collectable.buffType.equals("social")) {
+    stage.social += 10;
+  }
+
+  // Advance the collectable's effect
+  collectable.nextEffect();
+
+  // Respawn collectable
+  collectable.iconX = width + collectable.iconSize;
+  collectable.iconY = height - (int)(Math.random() * 100) - 150;
+}
     // Update the global status effect (used by the debuffs)
     statusEffect = collectable.buffType;
   }
@@ -142,6 +161,27 @@ a
       }
     }
   }
+  
+  public void nextEffect() {
+  if(newEffect == 1) {
+    buffType = "grades";
+    newEffect = 2;
+  }
+  else if(newEffect == 2) {
+    buffType = "social";
+    newEffect = 3;
+  }
+  else if(newEffect == 3) {
+    buffType = "health";
+    newEffect = 4;
+  }
+  else if(newEffect == 4) {
+    buffType = "health";
+    newEffect = 1;
+  }
+
+  statusEffect = buffType;
+}
   
   
   // Launch the player upward
